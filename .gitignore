@@ -1,0 +1,12 @@
+.venv/
+.agents/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+data/uploads/
+data/chroma_db/
+data/app.db*
+data/bm25_index.json
+.pytest_cache/
+

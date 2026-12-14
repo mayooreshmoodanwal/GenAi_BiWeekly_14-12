@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroVantage X9 | Technical Document Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to workspace</a>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <circle cx="18" cy="18" r="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M18 13V5M18 31v-8M13.7 15.5 6.8 11.5M29.2 24.5l-6.9-4M22.3 15.5l6.9-4M6.8 24.5l6.9-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="18" cy="4.5" r="2.2" fill="#E8B99D" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="18" cy="31.5" r="2.2" fill="#E8B99D" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="6.2" cy="11.2" r="2.2" fill="#777957" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="29.8" cy="24.8" r="2.2" fill="#777957" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="29.8" cy="11.2" r="2.2" fill="#777957" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="6.2" cy="24.8" r="2.2" fill="#777957" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">AeroVantage X9</span>
+          <span class="brand-subtitle">Manual Intelligence</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary full-width" id="btn-new-chat">
+        <span aria-hidden="true">+</span> New Chat
+      </button>
+
+      <nav class="nav-menu" aria-label="Application sections">
+        <button type="button" class="nav-item active" data-view="chat">Chat Assistant</button>
+        <button type="button" class="nav-item" data-view="documents">Document Library</button>
+        <button type="button" class="nav-item" data-view="explorer">Section Explorer</button>
+        <button type="button" class="nav-item" data-view="search">Search &amp; Compare</button>
+        <button type="button" class="nav-item" data-view="evaluation">Evaluation Centre</button>
+        <button type="button" class="nav-item" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-section-header">
+        <span>Recent Conversations</span>
+      </div>
+      <div class="conversation-list" id="conversation-list" role="list"></div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="main-content" tabindex="-1">
+      <header class="status-ribbon">
+        <div class="ribbon-left">
+          <button type="button" class="btn-icon mobile-only" id="btn-toggle-sidebar" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+          <div class="doc-pill">
+            <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+            <span class="doc-pill-name" id="active-doc-name">Loading corpus...</span>
+            <span class="badge badge-olive" id="active-doc-status">—</span>
+          </div>
+        </div>
+        <div class="ribbon-meta">
+          <span class="meta-chip" id="meta-pages">0 pages</span>
+          <span class="meta-chip" id="meta-chunks">0 chunks</span>
+          <span class="meta-chip" id="meta-embed">embed: —</span>
+          <span class="meta-chip" id="meta-llm">llm: —</span>
+          <button type="button" class="btn-secondary btn-sm" id="btn-toggle-inspector" aria-expanded="true">
+            Hide Sources &amp; PDF
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW: CHAT -->
+      <section class="view active" id="view-chat" aria-label="Technical Chat Workspace">
+        <div class="chat-toolbar">
+          <div class="chat-session-title-wrap">
+            <h1 class="view-heading" id="chat-session-title">AeroVantage X9 Maintenance Assistant</h1>
+            <span class="muted-text small-text" id="chat-doc-scope">Grounded exclusively in indexed manual pages &amp; verified facts</span>
+          </div>
+          <div class="chat-toolbar-actions">
+            <button type="button" class="btn-ghost btn-sm" id="btn-rename-chat">Rename</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-export-md">Export MD</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-clear-chat">Clear</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+        <div class="chat-composer-wrap">
+          <div class="suggested-strip" id="suggested-strip" aria-label="Suggested questions"></div>
+          <form class="chat-form" id="chat-form">
+            <label for="chat-input" class="visually-hidden">Ask a technical question about the AeroVantage X9 manual</label>
+            <textarea
+              id="chat-input"
+              rows="2"
+              placeholder="Ask about diagnostics (ERR_IMU_MAG_07), LiPo voltage cutoffs, wind speed limits, or procedures..."
+              required
+            ></textarea>
+            <div class="chat-form-footer">
+              <span class="muted-text tiny-text">Enter to send · Shift+Enter for new line · Citations link directly to PDF pages</span>
+              <button type="submit" class="btn-primary" id="btn-send-chat">Ask Manual</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW: DOCUMENT LIBRARY & DASHBOARD -->
+      <section class="view" id="view-documents" aria-label="Document Library and Overview">
+        <div class="view-header">
+          <div>
+            <h1 class="view-heading">Document Library &amp; Corpus Audit</h1>
+            <p class="muted-text">Upload technical PDFs, inspect extraction audits, detect boilerplate, and manage persistent Chroma + BM25 indexes.</p>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="dashboard-metrics"></div>
+
+        <div class="card upload-card">
+          <h2 class="card-title">Upload &amp; Index PDF</h2>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop a PDF file here or click to select">
+            <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" class="visually-hidden">
+            <p class="dropzone-title">Drag and drop a PDF manual here, or click to browse</p>
+            <p class="muted-text small-text">Validated with SHA-256 deduplication · Page-wise extraction · Boilerplate isolation</p>
+          </div>
+          <div class="upload-preview hidden" id="upload-preview">
+            <div class="upload-preview-meta">
+              <strong id="preview-file-name"></strong>
+              <span class="mono small-text" id="preview-file-info"></span>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="force-reindex-checkbox">
+              <span>Force re-index if identical SHA-256 exists</span>
+            </label>
+            <div class="upload-actions">
+              <button type="button" class="btn-secondary btn-sm" id="btn-cancel-upload">Cancel</button>
+              <button type="button" class="btn-primary btn-sm" id="btn-confirm-upload">Process &amp; Index PDF</button>
+            </div>
+          </div>
+          <div class="status-banner hidden" id="upload-status-banner" role="status"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Indexed Documents</h2>
+            <button type="button" class="btn-secondary btn-sm" id="btn-refresh-docs">Refresh</button>
+          </div>
+          <div id="documents-list" class="documents-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SECTION EXPLORER -->
+      <section class="view" id="view-explorer" aria-label="Section and Technical Fact Explorer">
+        <div class="view-header">
+          <div>
+            <h1 class="view-heading">Section &amp; Technical Fact Explorer</h1>
+            <p class="muted-text">Browse chapters, modules, reference clauses, and verified quantitative specifications extracted from the manual.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Verified Technical Fact Index</h2>
+            <span class="badge badge-peach" id="facts-count-badge">0 facts</span>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="facts-table-cap" class="table-wrapper">
+            <table class="data-table">
+              <caption id="facts-table-cap" class="visually-hidden">Extracted technical specifications and diagnostic codes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Type</th>
+                  <th scope="col">Parameter / Indicator</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Page</th>
+                  <th scope="col">Section</th>
+                </tr>
+              </thead>
+              <tbody id="facts-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row wrap-row">
+            <h2 class="card-title">Chapters, Modules &amp; Sections</h2>
+            <div class="filter-controls">
+              <label for="explorer-filter" class="visually-hidden">Filter sections</label>
+              <input type="search" id="explorer-filter" class="input-field input-sm" placeholder="Filter by title, module, clause...">
+              <label class="checkbox-label">
+                <input type="checkbox" id="explorer-show-bp">
+                <span>Show boilerplate modules</span>
+              </label>
+            </div>
+          </div>
+          <div id="sections-grid" class="sections-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SEARCH & COMPARE -->
+      <section class="view" id="view-search" aria-label="Document Search and Specification Comparison">
+        <div class="view-header">
+          <div>
+            <h1 class="view-heading">Hybrid Search &amp; Specification Compare</h1>
+            <p class="muted-text">Run direct semantic + BM25 + exact-code lookups, or compare documented specifications side-by-side with independent citations.</p>
+          </div>
+        </div>
+
+        <div class="split-cards">
+          <div class="card">
+            <h2 class="card-title">Document Search</h2>
+            <form id="search-form" class="stack-form">
+              <div class="form-row">
+                <label for="search-query" class="visually-hidden">Search query</label>
+                <input type="search" id="search-query" class="input-field" placeholder="e.g., ERR_IMU_MAG_07, 3.45 V, 38 knots, Section 6.4" required>
+                <button type="submit" class="btn-primary">Search</button>
+              </div>
+              <div class="filter-controls">
+                <label class="inline-field">
+                  <span>Page</span>
+                  <input type="number" id="search-page" min="1" max="500" class="input-field input-xs" placeholder="Any">
+                </label>
+                <label class="inline-field">
+                  <span>Section</span>
+                  <input type="text" id="search-section" class="input-field input-xs" placeholder="e.g. 6.4">
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="search-include-bp">
+                  <span>Include boilerplate</span>
+                </label>
+              </div>
+            </form>
+            <div id="search-results" class="results-list"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Compare Mode</h2>
+            <form id="compare-form" class="stack-form">
+              <label for="compare-items" class="small-text muted-text">Enter 2–5 parameters or stages separated by commas:</label>
+              <div class="form-row">
+                <input type="text" id="compare-items" class="input-field" value="Stage 1 Low Voltage Warning, Stage 2 Forced Emergency RTH, Stage 3 Critical Auto-Land" required>
+                <button type="submit" class="btn-primary">Compare</button>
+              </div>
+            </form>
+            <div id="compare-results" class="compare-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: EVALUATION CENTRE -->
+      <section class="view" id="view-evaluation" aria-label="RAG Evaluation Centre">
+        <div class="view-header">
+          <div>
+            <h1 class="view-heading">RAG Evaluation &amp; Benchmarking Centre</h1>
+            <p class="muted-text">Reproducible 28-case benchmark across factual, numerical, error-code, procedural, paraphrased, multi-part, follow-up, and unanswerable tests.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row wrap-row">
+            <h2 class="card-title">Run Benchmark Configuration</h2>
+            <div class="filter-controls">
+              <label class="inline-field">
+                <span>Top-K</span>
+                <input type="number" id="eval-topk" value="5" min="1" max="15" class="input-field input-xs">
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="eval-hybrid" checked>
+                <span>Hybrid (Dense + BM25)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="eval-rerank" checked>
+                <span>Cross-Encoder Rerank</span>
+              </label>
+              <input type="text" id="eval-label" class="input-field input-sm" placeholder="Run label (optional)">
+              <button type="button" class="btn-primary" id="btn-run-eval">Run 28-Case Benchmark</button>
+            </div>
+          </div>
+          <div class="metrics-grid" id="eval-metrics-grid"></div>
+        </div>
+
+        <div class="split-cards">
+          <div class="card">
+            <h2 class="card-title">Category Breakdown</h2>
+            <div tabindex="0" role="region" aria-label="Evaluation metrics by question category" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col">Cases</th>
+                    <th scope="col">Pass Rate</th>
+                    <th scope="col">MRR</th>
+                    <th scope="col">Key-Fact Acc</th>
+                    <th scope="col">Citation Acc</th>
+                  </tr>
+                </thead>
+                <tbody id="eval-cat-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Run History Comparison</h2>
+            <div tabindex="0" role="region" aria-label="Historical benchmark runs" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Label</th>
+                    <th scope="col">Pass Rate</th>
+                    <th scope="col">Recall@K</th>
+                    <th scope="col">MRR</th>
+                    <th scope="col">Key-Fact</th>
+                    <th scope="col">Unans.</th>
+                    <th scope="col">p95 ms</th>
+                  </tr>
+                </thead>
+                <tbody id="eval-history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Per-Case Benchmark Results</h2>
+          <div tabindex="0" role="region" aria-label="Per-case evaluation results" class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Question</th>
+                  <th scope="col">Expected</th>
+                  <th scope="col">Cited</th>
+                  <th scope="col">Key-Fact</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="eval-cases-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section class="view" id="view-settings" aria-label="System Settings and Providers">
+        <div class="view-header">
+          <div>
+            <h1 class="view-heading">Settings &amp; Provider Configuration</h1>
+            <p class="muted-text">Configure LLM, embedding, reranker, chunking parameters, and developer retrieval debugging.</p>
+          </div>
+        </div>
+
+        <div class="split-cards">
+          <form class="card stack-form" id="settings-form">
+            <h2 class="card-title">Pipeline Configuration</h2>
+
+            <label class="form-field">
+              <span>LLM Provider</span>
+              <select id="cfg-llm-provider" class="input-field">
+                <option value="auto">auto (Gemini if key set -> Ollama if running -> Extractive)</option>
+                <option value="ollama">ollama (Local Ollama Model)</option>
+                <option value="gemini">gemini (Google Gemini API)</option>
+                <option value="extractive">extractive (Deterministic Zero-Hallucination Mode)</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Ollama Chat Model</span>
+              <input type="text" id="cfg-ollama-model" class="input-field mono">
+            </label>
+
+            <label class="form-field">
+              <span>Gemini Model</span>
+              <input type="text" id="cfg-gemini-model" class="input-field mono">
+            </label>
+
+            <label class="form-field">
+              <span>Embedding Provider (changing triggers full re-index)</span>
+              <select id="cfg-emb-provider" class="input-field">
+                <option value="local_onnx">local_onnx (Offline 384-D all-MiniLM-L6-v2)</option>
+                <option value="ollama">ollama (nomic-embed-text)</option>
+                <option value="gemini">gemini (Google text-embedding-004)</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Reranker Strategy</span>
+              <select id="cfg-reranker" class="input-field">
+                <option value="auto">auto (ONNX Cross-Encoder -> Heuristic)</option>
+                <option value="onnx_cross_encoder">onnx_cross_encoder (ms-marco-MiniLM-L-6-v2)</option>
+                <option value="heuristic">heuristic (Lexical + Exact Match)</option>
+                <option value="none">none (RRF Rank Only)</option>
+              </select>
+            </label>
+
+            <div class="form-row">
+              <label class="form-field">
+                <span>Chunk Target Tokens</span>
+                <input type="number" id="cfg-chunk-target" min="120" max="1200" class="input-field">
+              </label>
+              <label class="form-field">
+                <span>Chunk Overlap Tokens</span>
+                <input type="number" id="cfg-chunk-overlap" min="0" max="300" class="input-field">
+              </label>
+              <label class="form-field">
+                <span>Final Top-K</span>
+                <input type="number" id="cfg-topk" min="1" max="20" class="input-field">
+              </label>
+            </div>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="cfg-debug-mode">
+              <span>Enable Developer Debug Mode (shows query expansion, RRF, rerank scores &amp; latency)</span>
+            </label>
+
+            <div class="upload-actions">
+              <button type="submit" class="btn-primary">Save Settings</button>
+            </div>
+            <div class="status-banner hidden" id="settings-status" role="status"></div>
+          </form>
+
+          <div class="card">
+            <h2 class="card-title">Provider Health &amp; Setup Status</h2>
+            <div id="provider-health-panel" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Source & PDF Viewer Panel -->
+    <aside class="inspector" id="inspector" aria-label="Source passages and built-in PDF viewer">
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector view">
+        <button type="button" role="tab" class="tab-btn active" id="tab-sources" aria-selected="true" data-tab="sources">
+          Retrieved Sources
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tab-pdf" aria-selected="false" data-tab="pdf">
+          PDF Viewer
+        </button>
+      </div>
+
+      <!-- Sources Tab -->
+      <div class="inspector-pane active" id="pane-sources" role="tabpanel" aria-labelledby="tab-sources">
+        <div id="sources-list" class="sources-list">
+          <div class="empty-state">
+            <p class="muted-text">Ask a question or click a citation chip to inspect matched manual passages, scores, and page provenance.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Viewer Tab -->
+      <div class="inspector-pane" id="pane-pdf" role="tabpanel" aria-labelledby="tab-pdf">
+        <div class="pdf-toolbar">
+          <div class="pdf-nav-group">
+            <button type="button" class="btn-secondary btn-xs" id="pdf-prev" aria-label="Previous page">◀</button>
+            <label for="pdf-page-input" class="visually-hidden">PDF Page Number</label>
+            <input type="number" id="pdf-page-input" min="1" value="1" class="input-field input-xs mono">
+            <span class="small-text mono" id="pdf-page-total">/ 50</span>
+            <button type="button" class="btn-secondary btn-xs" id="pdf-next" aria-label="Next page">▶</button>
+          </div>
+          <div class="pdf-nav-group">
+            <button type="button" class="btn-secondary btn-xs" id="pdf-zoom-out" aria-label="Zoom out">−</button>
+            <span class="small-text mono" id="pdf-zoom-label">100%</span>
+            <button type="button" class="btn-secondary btn-xs" id="pdf-zoom-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+
+        <div class="pdf-search-bar">
+          <label for="pdf-search-input" class="visually-hidden">Search within PDF</label>
+          <input type="search" id="pdf-search-input" class="input-field input-xs" placeholder="Search in PDF (e.g. 3.45, ERR_IMU_MAG_07)...">
+          <button type="button" class="btn-secondary btn-xs" id="pdf-search-btn">Find</button>
+          <button type="button" class="btn-ghost btn-xs" id="pdf-toggle-text">Raw Text</button>
+        </div>
+
+        <div class="pdf-meta-strip mono tiny-text" id="pdf-meta-strip">Page 1</div>
+
+        <div class="pdf-stage" id="pdf-stage">
+          <div class="pdf-canvas-wrap" id="pdf-canvas-wrap">
+            <canvas id="pdf-canvas"></canvas>
+            <div class="pdf-highlight-layer" id="pdf-highlight-layer" aria-hidden="true"></div>
+          </div>
+          <pre class="pdf-text-fallback hidden" id="pdf-text-fallback"></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Native Modal Dialog for Audits, Summaries, Chunks & Renaming -->
+  <dialog id="modal-dialog" aria-labelledby="modal-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="modal-title" class="dialog-title">Details</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-ghost btn-sm" aria-label="Close dialog">✕</button>
+      </form>
+    </div>
+    <div id="modal-body" class="dialog-body"></div>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
+
